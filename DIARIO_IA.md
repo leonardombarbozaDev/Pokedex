@@ -108,7 +108,14 @@
 
 ## 12/11 – André – ChatGPT
 
-**Prompt:** "Meu projeto possui funcionalidades de cadastro, edição e exclusão de Pokémon. Como posso utilizar o localStorage e os métodos JSON.stringify() e JSON.parse() para manter essas alterações salvas mesmo depois que o usuário atualizar ou fechar a página, sem utilizar um banco de dados externo?"
+Prompt: "Meu projeto possui funcionalidades de cadastro, edição e exclusão de Pokémon. Como posso utilizar o localStorage e os métodos JSON.stringify() e JSON.parse() para manter essas alterações salvas mesmo depois que o usuário atualizar ou fechar a página, sem utilizar um banco de dados externo?"
+
+Resposta: utilizando o `localStorage` para armazenar os dados no navegador, o `JSON.stringify()` para transformar os objetos em texto e o `JSON.parse()` para recuperar os dados salvos ao abrir novamente o site.
+
+Aceitei: utilizar o `localStorage` para manter os Pokémon cadastrados, editados e excluídos salvos mesmo após fechar ou atualizar a página.
+
+Rejeitei: utilizar um banco de dados externo e modificar a estrutura do projeto que já estava funcionando.
+
 
 ---
 
