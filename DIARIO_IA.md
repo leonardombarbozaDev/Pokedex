@@ -1,4 +1,4 @@
-## 29/10 – Naihara – ChatGPT
+## 29/10 – Naihara – ChatGPT Plus
 
 **Prompt:** "Estou desenvolvendo um álbum de Pokémon utilizando HTML, CSS e JavaScript. Como posso gerar os cartões dinamicamente pelo JavaScript, evitando a repetição de código no HTML e mantendo o layout que já desenvolvi?"
 
@@ -10,7 +10,7 @@
 
 ---
 
-## 29/10 – Naihara – ChatGPT
+## 29/10 – Naihara – ChatGPT Plus
 
 **Prompt:** "Como posso estruturar os dados dos Pokémon em um vetor de objetos no JavaScript, armazenando nome, número, tipos e imagem, de maneira que essas informações possam ser utilizadas na pesquisa e na criação dos cartões?"
 
@@ -22,7 +22,7 @@
 
 ---
 
-## 29/10 – Leonardo – ChatGPT
+## 29/10 – Leonardo – ChatGPT Free 
 
 **Prompt:** "Meu projeto precisa utilizar pelo menos três tipos diferentes de eventos em JavaScript. Como posso implementar os eventos input, submit e click na barra de pesquisa e no botão de limpar, sem prejudicar as funcionalidades existentes?"
 
@@ -34,7 +34,7 @@
 
 ---
 
-## 22/10 – André – ChatGPT
+## 22/10 – Mariana – ChatGPT Free
 
 **Prompt:** "Como posso implementar uma pesquisa automática de Pokémon enquanto o usuário digita, evitando que sejam realizadas várias consultas desnecessárias à API a cada letra digitada?"
 
@@ -46,7 +46,7 @@
 
 ---
 
-## 29/10 – Naihara – ChatGPT
+## 29/10 – Naihara – ChatGPT Plus
 
 **Prompt:** "Como posso criar um botão de informações no canto superior direito da Pokédex que, ao ser clicado, abra um painel com os dados do projeto, dos integrantes e das tecnologias utilizadas, sem ocupar espaço permanentemente na página?"
 
@@ -58,9 +58,9 @@
 
 ---
 
-## 08/11 – Ana – ChatGPT
+## 08/11 – Ana – ChatGPT Free
 
-**Prompt:** "Como posso implementar uma opção de tradução no meu site utilizando JavaScript, permitindo que o usuário alterne entre português e inglês sem precisar criar uma página HTML diferente para cada idioma?"
+**Prompt:** "Como posso implementar uma opção de tradução no meu site utilizando JavaScript, permitindo que o usuário alterne entre português, inglês e espanhol sem precisar criar uma página HTML diferente para cada idioma?"
 
 **Resposta:** A IA explicou como utilizar HTML, CSS e JavaScript para criar opções de idioma e alterar dinamicamente os textos da página.
 
@@ -70,7 +70,7 @@
 
 ---
 
-## 29/10 – Mariana – ChatGPT
+## 29/10 – Mariana – ChatGPT Free
 
 **Prompt:** "Como posso posicionar imagens decorativas nos cantos superiores da Pokédex utilizando CSS, sem interferir na centralização do título e sem fazer com que as imagens acompanhem o usuário durante a rolagem da página?"
 
@@ -82,7 +82,7 @@
 
 ---
 
-## 12/11 – Mariana – ChatGPT
+## 12/11 – Mariana – ChatGPT Free
 
 **Prompt:** "Considerando que os dados dos Pokémon estão organizados em um vetor de objetos, como posso reutilizar uma função de renderização para atualizar os cartões exibidos após uma pesquisa, sem precisar duplicar o código HTML?"
 
@@ -94,7 +94,7 @@
 
 ---
 
-## 12/11 – André – ChatGPT
+## 12/11 – André – ChatGPT Plus
 
 **Prompt:** "Como posso reorganizar o cabeçalho da Pokédex utilizando CSS para posicionar o seletor de idiomas e o botão de informações lado a lado no canto superior direito, mantendo o título centralizado e evitando a sobreposição dos elementos?"
 
@@ -106,7 +106,7 @@
 
 ---
 
-## 12/11 – André – ChatGPT
+## 12/11 – André – ChatGPT Plus 
 
 Prompt: "Meu projeto possui funcionalidades de cadastro, edição e exclusão de Pokémon. Como posso utilizar o localStorage e os métodos JSON.stringify() e JSON.parse() para manter essas alterações salvas mesmo depois que o usuário atualizar ou fechar a página, sem utilizar um banco de dados externo?"
 
@@ -119,7 +119,7 @@ Rejeitei: utilizar um banco de dados externo e modificar a estrutura do projeto 
 
 ---
 
-## 13/10 – Naihara – ChatGPT
+## 13/10 – Naihara – ChatGPT Plus
 
 Prompt: "Como posso utilizar o GitHub Pages para publicar a Pokédex gratuitamente e gerar um link que permita acessar o site pelo computador e pelo celular?"
 
