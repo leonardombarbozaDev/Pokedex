@@ -133,17 +133,12 @@
         <button
             type="button"
             id="abrir-modal-pokemon"
-            class="botao-pesquisa"
-            data-i18n="addPokemonButton">
+            class="botao-pesquisa">
             + Adicionar Pokémon
         </button>
     </div>
 
-    <p
-        id="estatisticas-album"
-        class="estatisticas-album"
-        aria-live="polite">
-    </p>
+    <p id="estatisticas-album" class="estatisticas-album" aria-live="polite"></p>
 
     <div
         id="modal-pokemon"
@@ -157,8 +152,7 @@
                 type="button"
                 id="fechar-modal-pokemon"
                 class="fechar-modal-pokemon"
-                aria-label="Fechar"
-                data-i18n-aria="close">
+                aria-label="Fechar">
                 ×
             </button>
 
@@ -170,53 +164,34 @@
                 <div class="campos-pokemon">
 
                     <div class="campo-pokemon">
-                        <label
-                            for="nome-pokemon"
-                            data-i18n="name">
+                        <label for="nome-pokemon">
                             Nome
                         </label>
-
                         <input
                             type="text"
                             id="nome-pokemon"
                             placeholder="Ex.: Pikachu"
-                            data-i18n-placeholder="nameExample"
                             required>
                     </div>
 
                     <div class="campo-pokemon">
-                        <label
-                            for="numero-pokemon"
-                            data-i18n="number">
+                        <label for="numero-pokemon">
                             Número da Pokédex
                         </label>
-
                         <input
                             type="number"
                             id="numero-pokemon"
                             placeholder="Ex.: 25"
-                            data-i18n-placeholder="numberExample"
                             min="1"
                             required>
                     </div>
 
                     <div class="campo-pokemon">
-                        <label
-                            for="tipo-pokemon"
-                            data-i18n="type">
+                        <label for="tipo-pokemon">
                             Tipo
                         </label>
-
                         <select id="tipo-pokemon" required>
-
-                            <option
-                                value=""
-                                selected
-                                disabled
-                                data-i18n="selectType">
-                                Selecione um tipo
-                            </option>
-
+                            <option value="" selected disabled>Selecione um tipo</option>
                             <option value="normal">Normal</option>
                             <option value="fire">Fogo</option>
                             <option value="water">Água</option>
@@ -235,22 +210,17 @@
                             <option value="dark">Sombrio</option>
                             <option value="steel">Aço</option>
                             <option value="fairy">Fada</option>
-
                         </select>
                     </div>
 
                     <div class="campo-pokemon">
-                        <label
-                            for="imagem-pokemon"
-                            data-i18n="imageUrl">
+                        <label for="imagem-pokemon">
                             URL da imagem (opcional)
                         </label>
-
                         <input
                             type="url"
                             id="imagem-pokemon"
-                            placeholder="https://... (opcional)"
-                            data-i18n-placeholder="imagePlaceholder">
+                            placeholder="https://... (opcional)">
                     </div>
 
                 </div>
@@ -258,8 +228,7 @@
                 <div class="acoes-pokemon">
                     <button
                         type="submit"
-                        class="botao-pesquisa"
-                        data-i18n="savePokemon">
+                        class="botao-pesquisa">
                         Salvar Pokémon
                     </button>
                 </div>
@@ -279,13 +248,13 @@
             id="grade-pokemon"
             aria-label="Álbum de Pokémon">
 
-            <p class="mensagem" data-i18n="loading">
+            <p class="mensagem">
                 Carregando Pokémon...
             </p>
 
         </section>
     </main>
 
-    <script src="app.js?v=31"></script>
+    <script src="app.js"></script>
 </body>
 </html>
