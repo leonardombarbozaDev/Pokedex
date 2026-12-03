@@ -10,7 +10,7 @@ const traducoes = {
     pt: {
         title: "ÁLBUM POKÉMON",
         languageLabel: "Idioma:",
-        placeholder: "Pesquisar Pokémon...",
+        placeholder: "Pesquisar por nome, número ou tipo...",
         searchLabel: "Pesquisar Pokémon",
         search: "Pesquisar",
         clear: "Limpar",
@@ -31,8 +31,8 @@ const traducoes = {
         searchExact: "Resultado da pesquisa",
         typeTitle: "Pokémon do tipo",
         startsTitle: "Pokémon começando com",
-        noPokemon: "Nenhum Pokémon encontrado. Confira o nome, o tipo ou as iniciais.",
-        searchHint: "Digite o nome, o tipo ou as iniciais de um Pokémon.",
+        noPokemon: "Nenhum Pokémon encontrado. Confira o nome, número ou tipo.",
+        searchHint: "Digite o nome, número, tipo ou as iniciais de um Pokémon.",
         loadError: "Não foi possível carregar os Pokémon. Verifique sua conexão com a internet e tente novamente.",
         pokedex: "Pokédex:",
         showing: "Exibindo os primeiros",
@@ -43,7 +43,7 @@ const traducoes = {
     en: {
         title: "POKÉMON ALBUM",
         languageLabel: "Language:",
-        placeholder: "Search Pokémon...",
+        placeholder: "Search by name, number or type...",
         searchLabel: "Search Pokémon",
         search: "Search",
         clear: "Clear",
@@ -64,8 +64,8 @@ const traducoes = {
         searchExact: "Search result",
         typeTitle: "Pokémon of type",
         startsTitle: "Pokémon starting with",
-        noPokemon: "No Pokémon found. Check the name, type, or first letters.",
-        searchHint: "Enter a Pokémon name, type, or first letters.",
+        noPokemon: "No Pokémon found. Check the name, number or type.",
+        searchHint: "Enter a Pokémon name, number, type or first letters.",
         loadError: "Could not load Pokémon. Check your internet connection and try again.",
         pokedex: "Pokédex:",
         showing: "Showing the first",
@@ -76,7 +76,7 @@ const traducoes = {
     es: {
         title: "ÁLBUM POKÉMON",
         languageLabel: "Idioma:",
-        placeholder: "Buscar Pokémon...",
+        placeholder: "Buscar por nombre, número o tipo...",
         searchLabel: "Buscar Pokémon",
         search: "Buscar",
         clear: "Limpiar",
@@ -97,8 +97,8 @@ const traducoes = {
         searchExact: "Resultado de la búsqueda",
         typeTitle: "Pokémon de tipo",
         startsTitle: "Pokémon que empiezan con",
-        noPokemon: "No se encontraron Pokémon. Comprueba el nombre, el tipo o las primeras letras.",
-        searchHint: "Escribe el nombre, el tipo o las primeras letras de un Pokémon.",
+        noPokemon: "No se encontraron Pokémon. Comprueba el nombre, número o tipo.",
+        searchHint: "Escribe el nombre, número, tipo o las primeras letras de un Pokémon.",
         loadError: "No se pudieron cargar los Pokémon. Comprueba tu conexión a internet e inténtalo de nuevo.",
         pokedex: "Pokédex:",
         showing: "Mostrando los primeros",
@@ -368,6 +368,7 @@ function criarCartao(pokemon) {
                 const dataTexto = document.createElement("p");
 
                 dataTexto.className = "data-cadastro";
+
                 dataTexto.textContent =
                     "Adicionado em: " + data.toLocaleDateString("pt-BR");
 
@@ -505,6 +506,70 @@ async function executarPesquisa(termo) {
     mostrarMensagem(t("searching"));
 
     try {
+        if (/^#?\d+$/.test(busca)) {
+            const numero = Number(busca.replace("#", ""));
+
+            if (!Number.isSafeInteger(numero) || numero < 1) {
+                mostrarMensagem(t("noPokemon"));
+                return;
+            }
+
+            let pokemon = [
+                ...pokemonsIniciais,
+                ...pokemonsAdicionados
+            ].find(p => p.id === numero);
+
+            if (!pokemon) {
+                const resposta = await fetch(
+                    `https://pokeapi.co/api/v2/pokemon/${numero}`
+                );
+
+                if (idPesquisa !== pesquisaAtual) {
+                    return;
+                }
+
+                if (resposta.status === 404) {
+                    mostrarMensagem(t("noPokemon"));
+                    return;
+                }
+
+                if (!resposta.ok) {
+                    throw new Error("Falha ao carregar Pokémon.");
+                }
+
+                const dados = await resposta.json();
+
+                pokemon = {
+                    id: dados.id,
+                    nome: nomeBonito(dados.name),
+                    tipos: dados.types.map(item => item.type.name),
+                    imagem:
+                        dados.sprites?.other?.["official-artwork"]?.front_default ||
+                        dados.sprites?.front_default || ""
+                };
+            }
+
+            if (idPesquisa !== pesquisaAtual) {
+                return;
+            }
+
+            resultado.innerHTML =
+                `<h2 class="titulo-resultados">${t("searchExact")}</h2>`;
+
+            const gradeResultados = document.createElement("div");
+
+            gradeResultados.className =
+                "grade-pokemon resultado-unico";
+
+            resultado.appendChild(gradeResultados);
+
+            renderizar([pokemon], gradeResultados);
+
+            centralizarResultados();
+
+            return;
+        }
+
         if (tiposPokemon.includes(busca)) {
             const resposta = await fetch(
                 `https://pokeapi.co/api/v2/type/${busca}`
@@ -542,6 +607,7 @@ async function executarPesquisa(termo) {
                 </h2>`;
 
             const gradeResultados = document.createElement("div");
+
             gradeResultados.className = "grade-pokemon";
 
             resultado.appendChild(gradeResultados);
@@ -570,6 +636,7 @@ async function executarPesquisa(termo) {
 
         if (exato) {
             correspondentes = [exato];
+
             titulo = t("searchExact");
         } else {
             correspondentes = nomes.filter(item =>
@@ -589,6 +656,7 @@ async function executarPesquisa(termo) {
                 resultado.innerHTML = "";
 
                 const gradeLocal = document.createElement("div");
+
                 gradeLocal.className = "grade-pokemon";
 
                 resultado.appendChild(gradeLocal);
@@ -823,6 +891,7 @@ camposCadastro.forEach(id => {
     const aviso = document.createElement("small");
 
     aviso.className = "erro-campo";
+
     aviso.id = `erro-${id}`;
 
     aviso.setAttribute("aria-live", "polite");
@@ -876,6 +945,8 @@ function salvarPokemons() {
 }
 
 function atualizarAlbum() {
+    clearTimeout(temporizador);
+
     campoPesquisa.value = "";
 
     pesquisaAtual++;
@@ -904,9 +975,11 @@ function editarPokemon(id) {
 
     limparErros();
 
-    document.getElementById("nome-pokemon").value = pokemon.nome;
+    document.getElementById("nome-pokemon").value =
+        pokemon.nome;
 
-    document.getElementById("numero-pokemon").value = pokemon.id;
+    document.getElementById("numero-pokemon").value =
+        pokemon.id;
 
     document.getElementById("tipo-pokemon").value =
         pokemon.tipos[0] || "";
