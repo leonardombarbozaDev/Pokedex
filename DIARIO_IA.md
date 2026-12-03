@@ -6,7 +6,7 @@
 
 **Aceitei:** Adicionar as opções de português e inglês no canto superior direito, permitindo que o usuário escolha o idioma.
 
-**Rejeitei:** Manter a página em apenas um idioma, sem opção de tradução.
+Rejeitei: Manter a página em apenas um idioma, sem opção de tradução.
 --
 ## 29/10 – Naihara – ChatGPT Plus
 
