@@ -1235,6 +1235,69 @@ if (formularioPokemon) {
         formularioPokemon.reset();
     });
 }
+(() => {
+    const seletor = document.getElementById("idioma");
+    const botao = document.getElementById("abrir-modal-pokemon");
+    const contador = document.getElementById("estatisticas-album");
+
+    const textos = {
+        pt: {
+            adicionar: "+ Adicionar Pokémon",
+            total: "Total de Pokémon:"
+        },
+        en: {
+            adicionar: "+ Add Pokémon",
+            total: "Total Pokémon:"
+        },
+        es: {
+            adicionar: "+ Añadir Pokémon",
+            total: "Cantidad de Pokémon:"
+        }
+    };
+
+    function atualizarTraducao() {
+        const idioma = seletor.value;
+        const traducao = textos[idioma] || textos.pt;
+
+        if (botao && botao.textContent.trim() !== traducao.adicionar) {
+            botao.textContent = traducao.adicionar;
+        }
+
+        if (contador) {
+            const numero = contador.textContent.match(/\d+/);
+
+            if (numero) {
+                const texto = `${traducao.total} ${numero[0]}`;
+
+                if (contador.textContent !== texto) {
+                    contador.textContent = texto;
+                }
+            }
+        }
+    }
+
+    seletor.addEventListener("change", atualizarTraducao);
+
+    const observador = new MutationObserver(atualizarTraducao);
+
+    if (contador) {
+        observador.observe(contador, {
+            childList: true,
+            characterData: true,
+            subtree: true
+        });
+    }
+
+    if (botao) {
+        observador.observe(botao, {
+            childList: true,
+            characterData: true,
+            subtree: true
+        });
+    }
+
+    atualizarTraducao();
+})();
 
 aplicarIdioma();
 
