@@ -33,7 +33,7 @@ const traducoes = {
         startsTitle: "Pokémon começando com",
         noPokemon: "Nenhum Pokémon encontrado. Confira o nome, número ou tipo.",
         searchHint: "Digite o nome, número, tipo ou as iniciais de um Pokémon.",
-        loadError: "Não foi possível carregar os Pokémon. Verifique sua conexão com a internet e tente novamente.",
+        loadError: "Não foi possível carregar os Pokémon. Verifique sua conexão.",
         pokedex: "Pokédex:",
         showing: "Exibindo os primeiros",
         of: "de",
@@ -66,7 +66,7 @@ const traducoes = {
         startsTitle: "Pokémon starting with",
         noPokemon: "No Pokémon found. Check the name, number or type.",
         searchHint: "Enter a Pokémon name, number, type or first letters.",
-        loadError: "Could not load Pokémon. Check your internet connection and try again.",
+        loadError: "Could not load Pokémon. Check your internet connection.",
         pokedex: "Pokédex:",
         showing: "Showing the first",
         of: "of",
@@ -99,7 +99,7 @@ const traducoes = {
         startsTitle: "Pokémon que empiezan con",
         noPokemon: "No se encontraron Pokémon. Comprueba el nombre, número o tipo.",
         searchHint: "Escribe el nombre, número, tipo o las primeras letras de un Pokémon.",
-        loadError: "No se pudieron cargar los Pokémon. Comprueba tu conexión a internet e inténtalo de nuevo.",
+        loadError: "No se pudieron cargar los Pokémon. Comprueba tu conexión.",
         pokedex: "Pokédex:",
         showing: "Mostrando los primeros",
         of: "de",
@@ -115,38 +115,6 @@ if (!traducoes[idiomaAtual]) {
 
 function t(chave) {
     return traducoes[idiomaAtual][chave] || chave;
-}
-
-function aplicarIdioma() {
-    document.documentElement.lang =
-        idiomaAtual === "pt" ? "pt-br" :
-        idiomaAtual === "es" ? "es" : "en";
-
-    document.querySelectorAll("[data-i18n]").forEach(el => {
-        el.textContent = t(el.dataset.i18n);
-    });
-
-    document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
-        el.placeholder = t(el.dataset.i18nPlaceholder);
-    });
-
-    document.querySelectorAll("[data-i18n-aria]").forEach(el => {
-        el.setAttribute("aria-label", t(el.dataset.i18nAria));
-    });
-
-    atualizarUltimaPesquisa();
-
-    clearTimeout(temporizador);
-
-    renderizar([...pokemonsIniciais, ...pokemonsAdicionados]);
-
-    if (campoPesquisa.value.trim()) {
-        executarPesquisa(campoPesquisa.value.trim());
-    } else {
-        pesquisaAtual++;
-        resultado.innerHTML = "";
-        resultado.classList.remove("visivel");
-    }
 }
 
 const tiposTraduzidos = {
@@ -201,6 +169,7 @@ const tiposTraduzidos = {
     dark: "dark",
     acero: "steel",
     aço: "steel",
+    aco: "steel",
     steel: "steel",
     hada: "fairy",
     fada: "fairy",
@@ -229,10 +198,13 @@ const nomesTipos = {
 };
 
 function traduzirTipo(tipo) {
-    const tipoNormalizado = tipo.toLowerCase().trim();
+    const tipoNormalizado = String(tipo).toLowerCase().trim();
 
-    return nomesTipos[tipoNormalizado]?.[idiomaAtual] ||
-        nomeBonito(tipo);
+    const tipoOriginal =
+        tiposTraduzidos[tipoNormalizado] || tipoNormalizado;
+
+    return nomesTipos[tipoOriginal]?.[idiomaAtual] ||
+        nomeBonito(tipoOriginal);
 }
 
 let temporizador;
@@ -298,18 +270,68 @@ const pokemonsIniciais = [
     }
 ];
 
+const pokemonsAdicionados = (() => {
+    try {
+        const dados = JSON.parse(
+            localStorage.getItem("pokemonsAdicionados") || "[]"
+        );
+
+        return Array.isArray(dados) ? dados : [];
+
+    } catch {
+        return [];
+    }
+})();
+
 function nomeBonito(nome) {
     return nome.charAt(0).toUpperCase() + nome.slice(1);
 }
 
+function aplicarIdioma() {
+    document.documentElement.lang =
+        idiomaAtual === "pt" ? "pt-br" :
+        idiomaAtual === "es" ? "es" : "en";
+
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+        el.textContent = t(el.dataset.i18n);
+    });
+
+    document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
+        el.placeholder = t(el.dataset.i18nPlaceholder);
+    });
+
+    document.querySelectorAll("[data-i18n-aria]").forEach(el => {
+        el.setAttribute("aria-label", t(el.dataset.i18nAria));
+    });
+
+    atualizarUltimaPesquisa();
+
+    clearTimeout(temporizador);
+
+    renderizar([
+        ...pokemonsIniciais,
+        ...pokemonsAdicionados
+    ]);
+
+    if (campoPesquisa.value.trim()) {
+        executarPesquisa(campoPesquisa.value.trim());
+    } else {
+        pesquisaAtual++;
+        restaurarAlbum();
+    }
+}
+
 function criarCartao(pokemon) {
     const cartao = document.createElement("article");
+
     cartao.className = "cartao-pokemon";
 
     const imagemContainer = document.createElement("div");
+
     imagemContainer.className = "imagem-pokemon";
 
     const imagem = document.createElement("img");
+
     imagem.src = pokemon.imagem;
     imagem.alt = pokemon.nome;
     imagem.loading = "lazy";
@@ -317,30 +339,40 @@ function criarCartao(pokemon) {
     imagemContainer.appendChild(imagem);
 
     const informacoes = document.createElement("div");
+
     informacoes.className = "informacoes";
 
     const nome = document.createElement("h2");
+
     nome.textContent = pokemon.nome;
 
     const numero = document.createElement("p");
+
     numero.textContent = `${t("pokedex")} #${pokemon.id}`;
 
     const listaTipos = document.createElement("ul");
 
     pokemon.tipos.forEach(tipo => {
         const item = document.createElement("li");
+
         item.textContent = traduzirTipo(tipo);
+
         listaTipos.appendChild(item);
     });
 
     informacoes.append(nome, numero, listaTipos);
+
     cartao.append(imagemContainer, informacoes);
 
-    if (pokemonsAdicionados.some(item => item.id === pokemon.id)) {
+    if (pokemonsAdicionados.some(item =>
+        Number(item.id) === Number(pokemon.id)
+    )) {
         const acoes = document.createElement("div");
+
         acoes.className = "acoes-cartao";
 
         const editar = document.createElement("button");
+
         editar.type = "button";
         editar.className = "botao-pesquisa";
         editar.textContent = "Editar";
@@ -350,6 +382,7 @@ function criarCartao(pokemon) {
         });
 
         const excluir = document.createElement("button");
+
         excluir.type = "button";
         excluir.className = "botao-pesquisa";
         excluir.textContent = "Excluir";
@@ -359,6 +392,7 @@ function criarCartao(pokemon) {
         });
 
         acoes.append(editar, excluir);
+
         cartao.appendChild(acoes);
 
         if (pokemon.criadoEm) {
@@ -386,6 +420,7 @@ function renderizar(lista, destino = grade) {
     if (!lista.length) {
         destino.innerHTML =
             `<p class="mensagem">${t("noResults")}</p>`;
+
         return;
     }
 
@@ -407,11 +442,11 @@ async function obterListaNomes() {
     }
 
     const resposta = await fetch(
-        "https://pokeapi.co/api/v2/pokemon?limit=2000"
+        "https://pokeapi.co/api/v2/pokemon/?limit=2000"
     );
 
     if (!resposta.ok) {
-        throw new Error("Não foi possível carregar a lista de Pokémon.");
+        throw new Error("Não foi possível carregar os Pokémon.");
     }
 
     const dados = await resposta.json();
@@ -423,6 +458,10 @@ async function obterListaNomes() {
 
 async function obterDetalhes(url) {
     const resposta = await fetch(url);
+
+    if (resposta.status === 404) {
+        return null;
+    }
 
     if (!resposta.ok) {
         throw new Error("Falha ao carregar Pokémon.");
@@ -444,7 +483,7 @@ function salvarUltimaPesquisa(termo) {
     try {
         localStorage.setItem("ultimaPesquisaPokemon", termo);
     } catch (erro) {
-        console.warn("Não foi possível salvar a pesquisa neste navegador.");
+        console.warn("Não foi possível salvar a pesquisa.");
     }
 
     atualizarUltimaPesquisa();
@@ -464,50 +503,86 @@ function atualizarUltimaPesquisa() {
     }
 
     const texto = document.createElement("span");
+
     texto.textContent = t("lastSearch") + " ";
 
     const botao = document.createElement("button");
+
     botao.type = "button";
     botao.className = "ultima-pesquisa-botao";
     botao.textContent = termo;
     botao.title = t("repeatSearch");
 
     botao.addEventListener("click", () => {
+        clearTimeout(temporizador);
+
         campoPesquisa.value = termo;
+
         executarPesquisa(termo);
     });
 
     ultimaPesquisa.append(texto, botao);
+
     ultimaPesquisa.classList.add("ativa");
 }
 
+function exibirResultados(lista, titulo, aviso = "") {
+    resultado.innerHTML = "";
+
+    resultado.classList.add("visivel");
+
+    if (titulo) {
+        const tituloResultado = document.createElement("h2");
+
+        tituloResultado.className = "titulo-resultados";
+        tituloResultado.textContent = titulo;
+
+        resultado.appendChild(tituloResultado);
+    }
+
+    if (aviso) {
+        const textoAviso = document.createElement("p");
+
+        textoAviso.className = "aviso-resultados";
+        textoAviso.textContent = aviso;
+
+        resultado.appendChild(textoAviso);
+    }
+
+    const gradeResultados = document.createElement("div");
+
+    gradeResultados.className = "grade-pokemon";
+
+    if (lista.length === 1) {
+        gradeResultados.classList.add("resultado-unico");
+    }
+
+    resultado.appendChild(gradeResultados);
+
+    renderizar(lista, gradeResultados);
+
+    centralizarResultados();
+}
+
 async function executarPesquisa(termo) {
-    const buscaOriginal = termo.trim().toLowerCase();
-
-    const buscaNormalizada = buscaOriginal
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "");
-
-    const busca =
-        tiposTraduzidos[buscaNormalizada] ||
-        tiposTraduzidos[buscaOriginal] ||
-        buscaOriginal;
+    const buscaOriginal = String(termo).trim().toLowerCase();
 
     const idPesquisa = ++pesquisaAtual;
 
-    if (!busca) {
+    if (!buscaOriginal) {
+        restaurarAlbum();
         return;
     }
 
     salvarUltimaPesquisa(termo.trim());
 
-    resultado.innerHTML = "";
-
     mostrarMensagem(t("searching"));
 
     try {
-        if (/^#?\d+$/.test(busca)) {
-            const numero = Number(busca.replace("#", ""));
+        if (/^#?\s*\d+$/.test(buscaOriginal)) {
+            const numero = Number(
+                buscaOriginal.replace("#", "").trim()
+            );
 
             if (!Number.isSafeInteger(numero) || numero < 1) {
                 mostrarMensagem(t("noPokemon"));
@@ -515,64 +590,45 @@ async function executarPesquisa(termo) {
             }
 
             let pokemon = [
-                ...pokemonsIniciais,
-                ...pokemonsAdicionados
-            ].find(p => p.id === numero);
+                ...pokemonsAdicionados,
+                ...pokemonsIniciais
+            ].find(p => Number(p.id) === numero);
 
             if (!pokemon) {
-                const resposta = await fetch(
-                    `https://pokeapi.co/api/v2/pokemon/${numero}`
+                pokemon = await obterDetalhes(
+                    `https://pokeapi.co/api/v2/pokemon/${numero}/`
                 );
-
-                if (idPesquisa !== pesquisaAtual) {
-                    return;
-                }
-
-                if (resposta.status === 404) {
-                    mostrarMensagem(t("noPokemon"));
-                    return;
-                }
-
-                if (!resposta.ok) {
-                    throw new Error("Falha ao carregar Pokémon.");
-                }
-
-                const dados = await resposta.json();
-
-                pokemon = {
-                    id: dados.id,
-                    nome: nomeBonito(dados.name),
-                    tipos: dados.types.map(item => item.type.name),
-                    imagem:
-                        dados.sprites?.other?.["official-artwork"]?.front_default ||
-                        dados.sprites?.front_default || ""
-                };
             }
 
             if (idPesquisa !== pesquisaAtual) {
                 return;
             }
 
-            resultado.innerHTML =
-                `<h2 class="titulo-resultados">${t("searchExact")}</h2>`;
+            if (!pokemon) {
+                mostrarMensagem(t("noPokemon"));
+                return;
+            }
 
-            const gradeResultados = document.createElement("div");
-
-            gradeResultados.className =
-                "grade-pokemon resultado-unico";
-
-            resultado.appendChild(gradeResultados);
-
-            renderizar([pokemon], gradeResultados);
-
-            centralizarResultados();
+            exibirResultados(
+                [pokemon],
+                t("searchExact")
+            );
 
             return;
         }
 
+        const buscaNormalizada = buscaOriginal
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "");
+
+        const busca =
+            tiposTraduzidos[buscaNormalizada] ||
+            tiposTraduzidos[buscaOriginal] ||
+            buscaOriginal;
+
         if (tiposPokemon.includes(busca)) {
             const resposta = await fetch(
-                `https://pokeapi.co/api/v2/type/${busca}`
+                `https://pokeapi.co/api/v2/type/${busca}/`
             );
 
             if (!resposta.ok) {
@@ -585,40 +641,50 @@ async function executarPesquisa(termo) {
                 item => item.pokemon.url
             );
 
-            const detalhes = await Promise.all(
-                urls.map(obterDetalhes)
-            );
+            const detalhes = (
+                await Promise.all(urls.map(obterDetalhes))
+            ).filter(Boolean);
 
-            detalhes.push(
-                ...pokemonsAdicionados.filter(p =>
-                    p.tipos.includes(busca) &&
-                    !detalhes.some(d => d.id === p.id)
+            const locais = pokemonsAdicionados.filter(p =>
+                p.tipos.some(tipo =>
+                    String(tipo).toLowerCase() === busca
                 )
             );
+
+            locais.forEach(pokemon => {
+                const indice = detalhes.findIndex(
+                    p => Number(p.id) === Number(pokemon.id)
+                );
+
+                if (indice >= 0) {
+                    detalhes[indice] = pokemon;
+                } else {
+                    detalhes.push(pokemon);
+                }
+            });
 
             if (idPesquisa !== pesquisaAtual) {
                 return;
             }
 
-            resultado.innerHTML =
-                `<h2 class="titulo-resultados">
-                    ${t("typeTitle")} ${traduzirTipo(busca)}
-                    (${detalhes.length})
-                </h2>`;
+            exibirResultados(
+                detalhes,
+                `${t("typeTitle")} ${traduzirTipo(busca)} (${detalhes.length})`
+            );
 
-            const gradeResultados = document.createElement("div");
+            return;
+        }
 
-            gradeResultados.className = "grade-pokemon";
+        const pokemonLocal = [
+            ...pokemonsAdicionados,
+            ...pokemonsIniciais
+        ].find(p => p.nome.toLowerCase() === busca);
 
-            resultado.appendChild(gradeResultados);
-
-            if (detalhes.length === 1) {
-                gradeResultados.classList.add("resultado-unico");
-            }
-
-            renderizar(detalhes, gradeResultados);
-
-            centralizarResultados();
+        if (pokemonLocal) {
+            exibirResultados(
+                [pokemonLocal],
+                t("searchExact")
+            );
 
             return;
         }
@@ -629,7 +695,9 @@ async function executarPesquisa(termo) {
             return;
         }
 
-        const exato = nomes.find(item => item.name === busca);
+        const exato = nomes.find(
+            item => item.name === busca
+        );
 
         let correspondentes;
         let titulo;
@@ -638,38 +706,22 @@ async function executarPesquisa(termo) {
             correspondentes = [exato];
 
             titulo = t("searchExact");
+
         } else {
             correspondentes = nomes.filter(item =>
                 item.name.startsWith(busca)
             );
 
             titulo =
-                `${t("startsTitle")} "${nomeBonito(busca)}" (${correspondentes.length})`;
+                `${t("startsTitle")} "${nomeBonito(busca)}"`;
         }
 
-        if (!correspondentes.length) {
-            const locais = pokemonsAdicionados.filter(p =>
-                p.nome.toLowerCase().startsWith(busca)
-            );
+        const locais = pokemonsAdicionados.filter(p =>
+            p.nome.toLowerCase().startsWith(busca)
+        );
 
-            if (locais.length) {
-                resultado.innerHTML = "";
-
-                const gradeLocal = document.createElement("div");
-
-                gradeLocal.className = "grade-pokemon";
-
-                resultado.appendChild(gradeLocal);
-
-                renderizar(locais, gradeLocal);
-
-                centralizarResultados();
-
-                return;
-            }
-
+        if (!correspondentes.length && !locais.length) {
             mostrarMensagem(t("noPokemon"));
-
             return;
         }
 
@@ -677,51 +729,36 @@ async function executarPesquisa(termo) {
 
         const selecionados = correspondentes.slice(0, limite);
 
-        const detalhes = await Promise.all(
-            selecionados.map(item => obterDetalhes(item.url))
-        );
-
-        const locais = pokemonsAdicionados.filter(p =>
-            p.nome.toLowerCase().startsWith(busca)
-        );
-
-        detalhes.push(
-            ...locais.filter(p =>
-                !detalhes.some(d => d.id === p.id)
+        const detalhes = (
+            await Promise.all(
+                selecionados.map(item => obterDetalhes(item.url))
             )
-        );
+        ).filter(Boolean);
+
+        locais.forEach(pokemon => {
+            const indice = detalhes.findIndex(
+                p => Number(p.id) === Number(pokemon.id)
+            );
+
+            if (indice >= 0) {
+                detalhes[indice] = pokemon;
+            } else {
+                detalhes.push(pokemon);
+            }
+        });
 
         if (idPesquisa !== pesquisaAtual) {
             return;
         }
 
-        resultado.innerHTML =
-            `<h2 class="titulo-resultados">${titulo}</h2>`;
+        let aviso = "";
 
         if (correspondentes.length > limite) {
-            const aviso = document.createElement("p");
-
-            aviso.className = "aviso-resultados";
-
-            aviso.textContent =
+            aviso =
                 `${t("showing")} ${limite} ${t("of")} ${correspondentes.length} ${t("results")}`;
-
-            resultado.appendChild(aviso);
         }
 
-        const gradeResultados = document.createElement("div");
-
-        gradeResultados.className = "grade-pokemon";
-
-        resultado.appendChild(gradeResultados);
-
-        if (detalhes.length === 1) {
-            gradeResultados.classList.add("resultado-unico");
-        }
-
-        renderizar(detalhes, gradeResultados);
-
-        centralizarResultados();
+        exibirResultados(detalhes, titulo, aviso);
 
     } catch (erro) {
         if (idPesquisa !== pesquisaAtual) {
@@ -743,19 +780,6 @@ function centralizarResultados() {
     });
 }
 
-const pokemonsAdicionados = (() => {
-    try {
-        const dados = JSON.parse(
-            localStorage.getItem("pokemonsAdicionados") || "[]"
-        );
-
-        return Array.isArray(dados) ? dados : [];
-
-    } catch {
-        return [];
-    }
-})();
-
 function restaurarAlbum() {
     resultado.innerHTML = "";
 
@@ -770,10 +794,11 @@ function restaurarAlbum() {
 campoPesquisa.addEventListener("input", () => {
     clearTimeout(temporizador);
 
+    pesquisaAtual++;
+
     const termo = campoPesquisa.value.trim();
 
     if (!termo) {
-        pesquisaAtual++;
         restaurarAlbum();
         return;
     }
@@ -791,8 +816,12 @@ formularioPesquisa.addEventListener("submit", evento => {
     const termo = campoPesquisa.value.trim();
 
     if (!termo) {
+        pesquisaAtual++;
+
         mostrarMensagem(t("searchHint"));
+
         campoPesquisa.focus();
+
         return;
     }
 
@@ -817,12 +846,12 @@ const botaoInfo = document.querySelector("#btn-informacoes");
 const painelInfo = document.querySelector("#painel-informacoes");
 const fecharInfo = document.querySelector("#fechar-informacoes");
 
-botaoInfo.addEventListener("click", () => {
-    painelInfo.classList.toggle("ativo");
+botaoInfo?.addEventListener("click", () => {
+    painelInfo?.classList.toggle("ativo");
 });
 
-fecharInfo.addEventListener("click", () => {
-    painelInfo.classList.remove("ativo");
+fecharInfo?.addEventListener("click", () => {
+    painelInfo?.classList.remove("ativo");
 });
 
 seletorIdioma.value = idiomaAtual;
@@ -835,29 +864,61 @@ seletorIdioma.addEventListener("change", () => {
     aplicarIdioma();
 });
 
-aplicarIdioma();
-
 const modalAdicionar = document.querySelector("#modal-pokemon");
 const abrirAdicionar = document.querySelector("#abrir-modal-pokemon");
 const fecharAdicionar = document.querySelector("#fechar-modal-pokemon");
 
+let pokemonEmEdicao = null;
+
+const formularioPokemon = document.querySelector("#form-pokemon");
+const mensagemCadastro = document.querySelector("#mensagem-form");
+const tituloCadastro = document.querySelector("#titulo-modal-pokemon");
+
+const botaoSalvarPokemon =
+    formularioPokemon?.querySelector('button[type="submit"]');
+
+const camposCadastro = [
+    "nome-pokemon",
+    "numero-pokemon",
+    "tipo-pokemon",
+    "imagem-pokemon"
+];
+
 function fecharCadastro() {
-    modalAdicionar.classList.remove("aberto");
+    modalAdicionar?.classList.remove("aberto");
 
     document.body.classList.remove("modal-aberto");
 }
 
-abrirAdicionar.addEventListener("click", () => {
-    modalAdicionar.classList.add("aberto");
+function prepararNovoCadastro() {
+    pokemonEmEdicao = null;
+
+    formularioPokemon?.reset();
+
+    limparErros();
+
+    if (tituloCadastro) {
+        tituloCadastro.textContent = "Adicionar Pokémon";
+    }
+
+    if (botaoSalvarPokemon) {
+        botaoSalvarPokemon.textContent = "Salvar Pokémon";
+    }
+}
+
+abrirAdicionar?.addEventListener("click", () => {
+    prepararNovoCadastro();
+
+    modalAdicionar?.classList.add("aberto");
 
     document.body.classList.add("modal-aberto");
 
-    document.querySelector("#nome-pokemon").focus();
+    document.querySelector("#nome-pokemon")?.focus();
 });
 
-fecharAdicionar.addEventListener("click", fecharCadastro);
+fecharAdicionar?.addEventListener("click", fecharCadastro);
 
-modalAdicionar.addEventListener("click", e => {
+modalAdicionar?.addEventListener("click", e => {
     if (e.target === modalAdicionar) {
         fecharCadastro();
     }
@@ -869,29 +930,16 @@ document.addEventListener("keydown", e => {
     }
 });
 
-let pokemonEmEdicao = null;
-
-const formularioPokemon = document.querySelector("#form-pokemon");
-const mensagemCadastro = document.querySelector("#mensagem-form");
-const tituloCadastro = document.querySelector("#titulo-modal-pokemon");
-
-const botaoSalvarPokemon =
-    formularioPokemon.querySelector('button[type="submit"]');
-
-const camposCadastro = [
-    "nome-pokemon",
-    "numero-pokemon",
-    "tipo-pokemon",
-    "imagem-pokemon"
-];
-
 camposCadastro.forEach(id => {
     const campo = document.getElementById(id);
+
+    if (!campo) {
+        return;
+    }
 
     const aviso = document.createElement("small");
 
     aviso.className = "erro-campo";
-
     aviso.id = `erro-${id}`;
 
     aviso.setAttribute("aria-live", "polite");
@@ -908,21 +956,31 @@ camposCadastro.forEach(id => {
 });
 
 function limparErro(id) {
-    document.getElementById(`erro-${id}`).textContent = "";
+    const erro = document.getElementById(`erro-${id}`);
 
-    document.getElementById(id).removeAttribute("aria-invalid");
+    if (erro) {
+        erro.textContent = "";
+    }
+
+    document.getElementById(id)?.removeAttribute("aria-invalid");
 }
 
 function mostrarErro(id, texto) {
-    document.getElementById(`erro-${id}`).textContent = texto;
+    const erro = document.getElementById(`erro-${id}`);
 
-    document.getElementById(id).setAttribute("aria-invalid", "true");
+    if (erro) {
+        erro.textContent = texto;
+    }
+
+    document.getElementById(id)?.setAttribute("aria-invalid", "true");
 }
 
 function limparErros() {
     camposCadastro.forEach(limparErro);
 
-    mensagemCadastro.textContent = "";
+    if (mensagemCadastro) {
+        mensagemCadastro.textContent = "";
+    }
 }
 
 function salvarPokemons() {
@@ -937,8 +995,10 @@ function salvarPokemons() {
     } catch (erro) {
         console.warn("Não foi possível salvar localmente", erro);
 
-        mensagemCadastro.textContent =
-            "Não foi possível salvar no navegador.";
+        if (mensagemCadastro) {
+            mensagemCadastro.textContent =
+                "Não foi possível salvar no navegador.";
+        }
 
         return false;
     }
@@ -960,18 +1020,23 @@ function atualizarEstatisticas() {
     const total =
         pokemonsIniciais.length + pokemonsAdicionados.length;
 
-    document.getElementById("estatisticas-album").textContent =
-        `Total: ${total} Pokémon`;
+    const estatisticas = document.getElementById("estatisticas-album");
+
+    if (estatisticas) {
+        estatisticas.textContent = `Total: ${total} Pokémon`;
+    }
 }
 
 function editarPokemon(id) {
-    const pokemon = pokemonsAdicionados.find(p => p.id === id);
+    const pokemon = pokemonsAdicionados.find(
+        p => Number(p.id) === Number(id)
+    );
 
-    if (!pokemon) {
+    if (!pokemon || !formularioPokemon) {
         return;
     }
 
-    pokemonEmEdicao = id;
+    pokemonEmEdicao = Number(id);
 
     limparErros();
 
@@ -997,7 +1062,9 @@ function editarPokemon(id) {
 }
 
 function excluirPokemon(id) {
-    const indice = pokemonsAdicionados.findIndex(p => p.id === id);
+    const indice = pokemonsAdicionados.findIndex(
+        p => Number(p.id) === Number(id)
+    );
 
     if (indice < 0) {
         return;
@@ -1019,165 +1086,156 @@ function excluirPokemon(id) {
     atualizarAlbum();
 }
 
-function prepararNovoCadastro() {
-    pokemonEmEdicao = null;
+if (formularioPokemon) {
+    formularioPokemon.noValidate = true;
 
-    formularioPokemon.reset();
+    formularioPokemon.addEventListener("submit", e => {
+        e.preventDefault();
 
-    limparErros();
+        limparErros();
 
-    tituloCadastro.textContent = "Adicionar Pokémon";
+        const nome = document.querySelector("#nome-pokemon").value.trim();
 
-    botaoSalvarPokemon.textContent = "Salvar Pokémon";
-}
+        const idTexto = document.querySelector("#numero-pokemon").value.trim();
 
-abrirAdicionar.addEventListener("click", prepararNovoCadastro);
+        const id = Number(idTexto);
 
-formularioPokemon.noValidate = true;
+        const tipos = [
+            document.querySelector("#tipo-pokemon").value
+        ].filter(Boolean);
 
-formularioPokemon.addEventListener("submit", e => {
-    e.preventDefault();
+        const imagemInformada =
+            document.querySelector("#imagem-pokemon").value.trim();
 
-    limparErros();
+        let valido = true;
 
-    const nome = document.querySelector("#nome-pokemon").value.trim();
-
-    const idTexto = document.querySelector("#numero-pokemon").value.trim();
-
-    const id = Number(idTexto);
-
-    const tipos = [
-        document.querySelector("#tipo-pokemon").value
-    ].filter(Boolean);
-
-    const imagemInformada =
-        document.querySelector("#imagem-pokemon").value.trim();
-
-    let valido = true;
-
-    if (!nome) {
-        mostrarErro(
-            "nome-pokemon",
-            "Informe o nome do Pokémon."
-        );
-
-        valido = false;
-    }
-
-    if (!idTexto || !Number.isSafeInteger(id) || id < 1) {
-        mostrarErro(
-            "numero-pokemon",
-            "Informe um número inteiro maior que zero."
-        );
-
-        valido = false;
-
-    } else if (
-        [...pokemonsIniciais, ...pokemonsAdicionados].some(
-            p => p.id === id && p.id !== pokemonEmEdicao
-        )
-    ) {
-        mostrarErro(
-            "numero-pokemon",
-            "Já existe um Pokémon com esse número."
-        );
-
-        valido = false;
-    }
-
-    if (!tipos.length) {
-        mostrarErro(
-            "tipo-pokemon",
-            "Selecione um tipo."
-        );
-
-        valido = false;
-    }
-
-    if (imagemInformada) {
-        try {
-            const url = new URL(imagemInformada);
-
-            if (!["http:", "https:"].includes(url.protocol)) {
-                throw new Error("Protocolo inválido");
-            }
-
-        } catch {
+        if (!nome) {
             mostrarErro(
-                "imagem-pokemon",
-                "Informe uma URL válida ou deixe em branco."
+                "nome-pokemon",
+                "Informe o nome do Pokémon."
             );
 
             valido = false;
         }
-    }
 
-    if (!valido) {
-        mensagemCadastro.textContent =
-            "Corrija os campos indicados.";
+        if (!idTexto || !Number.isSafeInteger(id) || id < 1) {
+            mostrarErro(
+                "numero-pokemon",
+                "Informe um número inteiro maior que zero."
+            );
 
-        return;
-    }
+            valido = false;
 
-    const imagem = imagemInformada ||
-        `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${id}.png`;
+        } else if (
+            [...pokemonsIniciais, ...pokemonsAdicionados].some(
+                p => Number(p.id) === id &&
+                    Number(p.id) !== pokemonEmEdicao
+            )
+        ) {
+            mostrarErro(
+                "numero-pokemon",
+                "Já existe um Pokémon com esse número."
+            );
 
-    if (pokemonEmEdicao !== null) {
-        const indice = pokemonsAdicionados.findIndex(
-            p => p.id === pokemonEmEdicao
-        );
+            valido = false;
+        }
 
-        if (indice < 0) {
+        if (!tipos.length) {
+            mostrarErro(
+                "tipo-pokemon",
+                "Selecione um tipo."
+            );
+
+            valido = false;
+        }
+
+        if (imagemInformada) {
+            try {
+                const url = new URL(imagemInformada);
+
+                if (!["http:", "https:"].includes(url.protocol)) {
+                    throw new Error("Protocolo inválido");
+                }
+
+            } catch {
+                mostrarErro(
+                    "imagem-pokemon",
+                    "Informe uma URL válida ou deixe em branco."
+                );
+
+                valido = false;
+            }
+        }
+
+        if (!valido) {
+            mensagemCadastro.textContent =
+                "Corrija os campos indicados.";
+
             return;
         }
 
-        const anterior = {
-            ...pokemonsAdicionados[indice]
-        };
+        const imagem = imagemInformada ||
+            `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${id}.png`;
 
-        pokemonsAdicionados[indice] = {
-            ...anterior,
-            id,
-            nome,
-            tipos,
-            imagem
-        };
+        if (pokemonEmEdicao !== null) {
+            const indice = pokemonsAdicionados.findIndex(
+                p => Number(p.id) === pokemonEmEdicao
+            );
 
-        if (!salvarPokemons()) {
-            pokemonsAdicionados[indice] = anterior;
-            return;
+            if (indice < 0) {
+                return;
+            }
+
+            const anterior = {
+                ...pokemonsAdicionados[indice]
+            };
+
+            pokemonsAdicionados[indice] = {
+                ...anterior,
+                id,
+                nome,
+                tipos,
+                imagem
+            };
+
+            if (!salvarPokemons()) {
+                pokemonsAdicionados[indice] = anterior;
+                return;
+            }
+
+            mensagemCadastro.textContent =
+                "Pokémon atualizado com sucesso!";
+
+        } else {
+            pokemonsAdicionados.push({
+                id,
+                nome,
+                tipos,
+                imagem,
+                criadoEm: new Date().toISOString()
+            });
+
+            if (!salvarPokemons()) {
+                pokemonsAdicionados.pop();
+                return;
+            }
+
+            mensagemCadastro.textContent =
+                "Pokémon adicionado com sucesso!";
         }
 
-        mensagemCadastro.textContent =
-            "Pokémon atualizado com sucesso!";
+        atualizarAlbum();
 
-    } else {
-        pokemonsAdicionados.push({
-            id,
-            nome,
-            tipos,
-            imagem,
-            criadoEm: new Date().toISOString()
-        });
+        pokemonEmEdicao = null;
 
-        if (!salvarPokemons()) {
-            pokemonsAdicionados.pop();
-            return;
-        }
+        tituloCadastro.textContent = "Adicionar Pokémon";
 
-        mensagemCadastro.textContent =
-            "Pokémon adicionado com sucesso!";
-    }
+        botaoSalvarPokemon.textContent = "Salvar Pokémon";
 
-    atualizarAlbum();
+        formularioPokemon.reset();
+    });
+}
 
-    pokemonEmEdicao = null;
-
-    tituloCadastro.textContent = "Adicionar Pokémon";
-
-    botaoSalvarPokemon.textContent = "Salvar Pokémon";
-
-    formularioPokemon.reset();
-});
+aplicarIdioma();
 
 atualizarEstatisticas();
