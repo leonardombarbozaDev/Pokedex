@@ -8,7 +8,7 @@
 
 **Rejeitei:** Manter a página em apenas um idioma, sem opção de tradução.
 
---
+
 ## 29/10 – Naihara – ChatGPT Plus
 
 **Prompt:** "Estou desenvolvendo um álbum de Pokémon utilizando HTML, CSS e JavaScript. Como posso gerar os cartões dinamicamente pelo JavaScript, evitando a repetição de código no HTML e mantendo o layout que já desenvolvi?"
